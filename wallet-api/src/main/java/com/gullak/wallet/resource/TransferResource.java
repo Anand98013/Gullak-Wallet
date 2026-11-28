@@ -1,6 +1,7 @@
 package com.gullak.wallet.resource;
 
 import com.gullak.wallet.dto.*;
+import com.gullak.wallet.service.TransferAuditService;
 import com.gullak.wallet.service.TransferService;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.annotation.security.RolesAllowed;
@@ -18,6 +19,9 @@ public class TransferResource {
     TransferService transferService;
 
     @Inject
+    TransferAuditService transferAuditService;
+
+    @Inject
     SecurityIdentity securityIdentity;
 
     @POST
@@ -32,9 +36,16 @@ public class TransferResource {
                 "customer"
         );
 
-        TransferResponse response =
-                transferService.transfer(request, user);
+        try {
+            TransferResponse response =
+                    transferService.transfer(request, user);
 
-        return Response.ok(response).build();
+            return Response.ok(response).build();
+        }
+        catch (WebApplicationException e){
+            String reason = e.getResponse().getEntity() instanceof String message ? message : e.getMessage();
+            transferAuditService.recordFailure(request, reason);
+            throw e;
+        }
     }
 }

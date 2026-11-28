@@ -131,7 +131,7 @@ While testing the protected endpoint through Postman, the `/secure/test` endpoin
 - Test transfer scenarios using Postman.
 
 
-## Day 5 Daily work
+## Day 5 Daily Work
 
 ### Work Done
 
@@ -142,5 +142,35 @@ While testing the protected endpoint through Postman, the `/secure/test` endpoin
 - Reviewed `@Transactional`, transaction commit, and rollback behavior, including how failed transactions revert database changes.
 - Discussed how failed transfer attempts can be recorded separately for audit/history without being lost during rollback.
 
-**Next Step:**
+### Next Plan:
 - Test transfer success and failure scenarios, verify database balance changes and transaction rollback, and implement failed transfer audit logging.
+
+
+## Daily 6 Daily Work
+
+**Date:** 28 November 2026  
+
+### Work Completed
+
+- Implemented the transfer audit functionality to maintain a history of both successful and failed transfer attempts.
+- Updated the `transfer_audit` table to include `transfer_id` for linking successful audit records with their corresponding transactions.
+- Modified `TransferAuditService` to handle successful and failed transfer audit records separately.
+- Integrated successful transfer auditing into `TransferService`. The successful transfer and its audit record are saved within the same transaction to maintain data consistency.
+- Integrated failure auditing into `TransferResource` so failed transfer attempts are recorded independently, even when the main transaction is rolled back.
+- Updated the `Transfer` entity to remove obsolete fields related to failure reasons, reversals, and `updated_at`.
+- Built the application successfully and verified that the audit integration was working correctly.
+
+### Verification
+
+- Verified that successful transfers are stored in both `transfer` and `transfer_audit` tables.
+- Verified that the successful audit record contains the correct `transfer_id`.
+- Tested an insufficient balance scenario and confirmed that the failed transfer is recorded in `transfer_audit` with the failure reason `Insufficient balance`.
+- Confirmed that failed transfers do not create financial transaction records in the `transfer` table.
+
+### Next Plan
+
+- Redesign the account module based on Anurag Sir feedback.
+- Introduce a unique 16-digit account number.
+- Restrict each user to one account and return an appropriate message if they attempt to create another.
+- Replace `owner_uid` with `owner_username` for account ownership identification.
+- Update account creation, ownership validation, and balance update logic accordingly.

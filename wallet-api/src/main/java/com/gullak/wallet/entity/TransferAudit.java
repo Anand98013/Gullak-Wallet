@@ -2,7 +2,6 @@ package com.gullak.wallet.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.time.OffsetDateTime;
 
 @Getter
@@ -21,13 +20,13 @@ public class TransferAudit {
     @Column(nullable = false)
     private String status;
 
-    @Column(name = "from_account_id")
+    @Column(name = "from_account_id", nullable = false)
     private Long fromAccountId;
 
-    @Column(name = "to_account_id")
+    @Column(name = "to_account_id", nullable = false)
     private Long toAccountId;
 
-    @Column(name = "amount_paise")
+    @Column(name = "amount_paise", nullable = false)
     private Long amountPaise;
 
     @Column(name = "failure_reason")

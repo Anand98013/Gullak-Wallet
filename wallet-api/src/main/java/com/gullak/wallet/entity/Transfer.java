@@ -32,19 +32,7 @@ public class Transfer {
     @Column(nullable = false)
     private String status;
 
-    @Column(name = "failure_reason")
-    private String failureReason;
-
-    @Column(name = "reversed_by")
-    private Long reversedBy;
-
-    @Column(name = "reversal_of")
-    private Long reversalOf;
-
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private OffsetDateTime updatedAt;
 
 }

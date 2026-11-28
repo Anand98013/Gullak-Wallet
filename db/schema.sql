@@ -7,17 +7,21 @@ CREATE TABLE account (
 );
 
 CREATE TABLE transfer (
-	id BIGSERIAL PRIMARY KEY, 
-	request_id UUID NOT NULL UNIQUE, 
-	from_account_id BIGINT NOT NULL REFERENCES account(id), 
-	to_account_id BIGINT NOT NULL REFERENCES account(id),
-	amount_paise BIGINT NOT NULL CHECK (amount_paise > 0),
-   	status VARCHAR(20) NOT NULL CHECK (status IN ('SUCCESS', 'FAILED', 'REVERSED')),
-    	failure_reason TEXT,
-    	reversed_by BIGINT REFERENCES transfer(id),
-    	reversal_of BIGINT REFERENCES transfer(id),
-    	created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    	updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    id BIGSERIAL PRIMARY KEY,
+    request_id UUID NOT NULL UNIQUE,
+    from_account_id BIGINT NOT NULL
+        REFERENCES account(id),
+
+    to_account_id BIGINT NOT NULL
+        REFERENCES account(id),
+
+    amount_paise BIGINT NOT NULL
+        CHECK (amount_paise > 0),
+
+    status VARCHAR(20) NOT NULL
+        CHECK (status IN ('SUCCESS'),
+
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 );
 
 CREATE TABLE transfer_audit (
@@ -29,9 +33,10 @@ CREATE TABLE transfer_audit (
     status VARCHAR(10) NOT NULL
         CHECK (status IN ('SUCCESS', 'FAILED')),
 
-    from_account_id BIGINT,
-    to_account_id BIGINT,
-    amount_paise BIGINT,
+    from_account_id BIGINT NOT NULL,
+    to_account_id BIGINT NOT NULL,
+    amount_paise BIGINT NOT NULL
+        CHECK (amount_paise > 0),
 
     failure_reason TEXT,
 
@@ -39,20 +44,9 @@ CREATE TABLE transfer_audit (
 
     CONSTRAINT chk_transfer_audit_data
     CHECK (
-        (
-            status = 'SUCCESS'
-            AND transfer_id IS NOT NULL
-            AND from_account_id IS NULL
-            AND to_account_id IS NULL
-            AND amount_paise IS NULL
-            AND failure_reason IS NULL
-        )
+        (status = 'SUCCESS' AND failure_reason IS NULL)
         OR
-        (
-            status = 'FAILED'
-            AND transfer_id IS NULL
-            AND failure_reason IS NOT NULL
-        )
+        (status = 'FAILED' AND failure_reason IS NOT NULL)
     )
 );
 

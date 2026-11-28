@@ -18,6 +18,9 @@ public class TransferService {
     AccountRepository accountRepository;
 
     @Inject
+    TransferAuditService transferAuditService;
+
+    @Inject
     TransferRepository transferRepository;
 
     @Transactional
@@ -72,9 +75,12 @@ public class TransferService {
         transfer.setStatus("SUCCESS");
         OffsetDateTime now = OffsetDateTime.now();
         transfer.setCreatedAt(now);
-        transfer.setUpdatedAt(now);
 
         transferRepository.persist(transfer);
+        transferAuditService.recordSuccess(
+                transfer.getId(),
+                request
+        );
 
         TransferResponse response = new TransferResponse();
 
