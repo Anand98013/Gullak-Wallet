@@ -22,6 +22,15 @@ services:
     ports:
       - "389:389"
       - "636:636"
+    
+  phpldapadmin:
+    image: osixia/phpldapadmin:latest
+    container_name: gullak-ldap-ui
+    environment:
+      PHPLDAPADMIN_LDAP_HOSTS: gullak-ldap
+      PHPLDAPADMIN_HTTPS: "false"
+    ports:
+      - "8086:80"
 
   kafka:
     image: apache/kafka:4.0.0

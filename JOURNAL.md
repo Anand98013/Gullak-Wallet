@@ -58,7 +58,7 @@ Understand the Gullak Wallet assignment and prepare the development environment 
 - Confirmed the LDAP base DN: `dc=gullak,dc=bank`.
 - Confirmed that the `People` and `Groups` organizational units were successfully created.
 
-### Next Steps
+### Next Step
 - Configure and implement user registration through wallet-api.
 - Integrate wallet-api with LDAP for dynamic user creation.
 - Implement authentication and role-based authorization.
@@ -103,7 +103,7 @@ Understand the Gullak Wallet assignment and prepare the development environment 
 ### Issue Faced
 While testing the protected endpoint through Postman, the `/secure/test` endpoint continued returning `401 Unauthorized` even when a JWT token was provided. Requests without a token were also rejected. Although the custom JWT filter was triggered, authentication with a valid token could not be verified.
 
-### Pending Work
+### Next Step
 - Troubleshoot and resolve the JWT validation and authentication issue.
 - Verify successful access to protected endpoints using a valid token.
 - Test missing, invalid, expired, and valid JWT tokens.
@@ -125,7 +125,7 @@ While testing the protected endpoint through Postman, the `/secure/test` endpoin
 - Understood how PanacheRepository provides built-in database methods without requiring custom repository implementations.
 - Clarified how to handle duplicate transfer requests and maintain transaction consistency without relying on users to manually provide a request ID.
 
-### Pending
+### Next Step
 - Implement `TransferService` and `TransferResource`.
 - Handle successful and failed transfers with proper transaction and audit management.
 - Test transfer scenarios using Postman.
@@ -142,13 +142,11 @@ While testing the protected endpoint through Postman, the `/secure/test` endpoin
 - Reviewed `@Transactional`, transaction commit, and rollback behavior, including how failed transactions revert database changes.
 - Discussed how failed transfer attempts can be recorded separately for audit/history without being lost during rollback.
 
-### Next Plan:
+### Next Step:
 - Test transfer success and failure scenarios, verify database balance changes and transaction rollback, and implement failed transfer audit logging.
 
 
 ## Daily 6 Daily Work
-
-**Date:** 28 November 2026  
 
 ### Work Completed
 
@@ -167,10 +165,55 @@ While testing the protected endpoint through Postman, the `/secure/test` endpoin
 - Tested an insufficient balance scenario and confirmed that the failed transfer is recorded in `transfer_audit` with the failure reason `Insufficient balance`.
 - Confirmed that failed transfers do not create financial transaction records in the `transfer` table.
 
-### Next Plan
+### Next Step
 
 - Redesign the account module based on Anurag Sir feedback.
 - Introduce a unique 16-digit account number.
 - Restrict each user to one account and return an appropriate message if they attempt to create another.
 - Replace `owner_uid` with `owner_username` for account ownership identification.
 - Update account creation, ownership validation, and balance update logic accordingly.
+
+## Day 7 Daily Work
+
+### Work Completed
+
+### 29 November 2026
+
+- Updated account implementation according to Anurag Sir's feedback.
+- Added unique 16-digit account number generation and updated account APIs to use account numbers.
+- Replaced `owner_uid` with `owner_username` for account ownership verification.
+- Updated transfer functionality to use account numbers instead of internal account IDs.
+- Implemented login authentication and authorization checks for transfer requests.
+- Verified transfer validations, error codes, rollback and failure scenarios.
+- Set up phpLDAPadmin UI using Docker Compose and connected it to the existing OpenLDAP container.
+- Explored LDAP directory structure, users, groups and attributes through the UI.
+
+### Next Plan:
+- Kafka UI setup and Kafka integration.
+
+# Week 1 — Core Wallet Development
+
+## Assignment Requirements
+- [x] Quarkus 3.15 project setup with Java 21 and Maven.
+- [x] PostgreSQL database configuration and schema creation.
+- [x] LDAP authentication with customer/admin groups.
+- [x] JWT authentication and role-based authorization.
+- [x] `POST /accounts` – Account creation.
+- [x] `GET /accounts/{id}` – Account details.
+- [x] `POST /transfers` – Money transfer with atomic debit and credit.
+- [x] Account statement API.
+- [x] Account ownership and access control.
+- [x] Input validation and error handling.
+- [x] API testing, including error codes and security scenarios.
+
+## Additional Features
+- [x] Unique 16-digit account numbers.
+- [x] Database row locking for concurrent transfers.
+- [x] `transfer_audit` table for successful and failed attempts.
+- [x] Failure reason tracking.
+- [x] Account statement includes sent, received, and failed transfer records.
+
+## Status
+- [x] Week 1 core implementation and testing completed.
+
+**Next:** Week 2 — Kafka integration and notification service.

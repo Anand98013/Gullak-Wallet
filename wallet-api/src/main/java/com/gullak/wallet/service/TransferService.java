@@ -25,23 +25,24 @@ public class TransferService {
 
     @Transactional
     public TransferResponse transfer(TransferRequest request, AuthenticatedUser user){
-        Long fromId = request.getFromAccountId();
-        Long toId = request.getToAccountId();
+        String fromAccountNumber = request.getFromAccountNumber();
+        String toAccountNumber = request.getToAccountNumber();
+
+        if (fromAccountNumber.equals(toAccountNumber)) {
+            throw new WebApplicationException(
+                    "Sender and receiver accounts cannot be the same", 400);
+        }
 
         Account sender;
         Account receiver;
 
-        if(fromId < toId){
-            sender = accountRepository.findByIdForUpdate(fromId);
-            receiver = accountRepository.findByIdForUpdate(toId);
+        if(fromAccountNumber.compareTo(toAccountNumber) < 0){
+            sender = accountRepository.findByAccountNumberForUpdate(fromAccountNumber);
+            receiver = accountRepository.findByAccountNumberForUpdate(toAccountNumber);
         }
         else {
-            receiver = accountRepository.findByIdForUpdate(toId);
-            sender = accountRepository.findByIdForUpdate(fromId);
-        }
-
-        if (fromId.equals(toId)) {
-            throw new WebApplicationException("Sender and receiver accounts cannot be the same", 400);
+            receiver = accountRepository.findByAccountNumberForUpdate(toAccountNumber);
+            sender = accountRepository.findByAccountNumberForUpdate(fromAccountNumber);
         }
 
         if(sender == null){
@@ -51,7 +52,7 @@ public class TransferService {
             throw new WebApplicationException("Receiver account not found", 404);
         }
 
-        if(user.getRole().equals("customer") && !sender.getOwnerUid().equals(user.getUserId())){
+        if(user.getRole().equals("customer") && !sender.getOwnerUsername().equals(user.getUsername())){
             throw new WebApplicationException("You are not authorize to transfer from this account", 403);
         }
 
@@ -69,8 +70,8 @@ public class TransferService {
         Transfer transfer = new Transfer();
 
         transfer.setRequestId(UUID.randomUUID());
-        transfer.setFromAccountId(sender.getId());
-        transfer.setToAccountId(receiver.getId());
+        transfer.setFromAccountNumber(sender.getAccountNumber());
+        transfer.setToAccountNumber(receiver.getAccountNumber());
         transfer.setAmountPaise(request.getAmountPaise());
         transfer.setStatus("SUCCESS");
         OffsetDateTime now = OffsetDateTime.now();
@@ -85,8 +86,8 @@ public class TransferService {
         TransferResponse response = new TransferResponse();
 
         response.setTransferId(transfer.getId());
-        response.setFromAccountId(transfer.getFromAccountId());
-        response.setToAccountId(transfer.getToAccountId());
+        response.setFromAccountNumber(sender.getAccountNumber());
+        response.setToAccountNumber(receiver.getAccountNumber());
         response.setAmountPaise(transfer.getAmountPaise());
         response.setStatus(transfer.getStatus());
         response.setCreatedAt(transfer.getCreatedAt());

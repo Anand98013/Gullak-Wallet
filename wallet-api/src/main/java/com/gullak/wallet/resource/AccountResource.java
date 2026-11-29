@@ -1,8 +1,11 @@
 package com.gullak.wallet.resource;
 
 import com.gullak.wallet.dto.AccountResponse;
+import com.gullak.wallet.dto.AccountStatementResponse;
+import com.gullak.wallet.dto.AuthenticatedUser;
 import com.gullak.wallet.dto.CreateAccountRequest;
 import com.gullak.wallet.service.AccountService;
+import com.gullak.wallet.service.AccountStatementService;
 import io.quarkus.security.Authenticated;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.annotation.security.RolesAllowed;
@@ -11,6 +14,9 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.jwt.JsonWebToken;
+
+import java.util.List;
 
 @Path("/accounts")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -22,16 +28,22 @@ public class AccountResource {
     AccountService accountService;
 
     @Inject
+    AccountStatementService accountStatementService;
+
+    @Inject
     SecurityIdentity securityIdentity;
+
+    @Inject
+    JsonWebToken jwt;
 
     @POST
     @RolesAllowed("customer")
     public Response createAccount(@Valid CreateAccountRequest request) {
 
-        String ownerUid = securityIdentity.getPrincipal().getName();
+        String username = jwt.getClaim("username");
 
         AccountResponse response =
-                accountService.createAccount(request, ownerUid);
+                accountService.createAccount(request, username);
 
         return Response.status(Response.Status.CREATED)
                 .entity(response)
@@ -43,12 +55,12 @@ public class AccountResource {
     @RolesAllowed({"customer", "admin"})
     public Response getAccountById(@PathParam("accountId") Long accountId) {
 
-        String requesterUid = securityIdentity.getPrincipal().getName();
+        String username = jwt.getClaim("username");
 
         boolean isAdmin = securityIdentity.hasRole("admin");
 
         AccountResponse response = accountService.getAccountById(
-                accountId, requesterUid, isAdmin
+                accountId, username, isAdmin
         );
 
         if (response == null) {
@@ -56,5 +68,28 @@ public class AccountResource {
         }
 
         return Response.ok(response).build();
+    }
+
+    @GET
+    @Path("/{accountNumber}/statement")
+    @RolesAllowed({"customer", "admin"})
+    public Response getAccountStatement(
+            @PathParam("accountNumber") String accountNumber) {
+
+        String userId = jwt.getClaim("userId");
+        String username = jwt.getClaim("username");
+
+        String role = securityIdentity.hasRole("admin")
+                ? "admin"
+                : "customer";
+
+        AuthenticatedUser user =
+                new AuthenticatedUser(userId, username, role);
+
+        List<AccountStatementResponse> statement =
+                accountStatementService.getAccountStatement(
+                        accountNumber, user);
+
+        return Response.ok(statement).build();
     }
 }

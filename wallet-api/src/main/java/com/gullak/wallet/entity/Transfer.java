@@ -20,11 +20,11 @@ public class Transfer {
     @Column(name = "request_id", nullable = false, unique = true)
     private UUID requestId;
 
-    @Column(name = "from_account_id", nullable = false)
-    private Long fromAccountId;
+    @Column(name = "from_account_number", nullable = false)
+    private String fromAccountNumber;
 
-    @Column(name = "to_account_id", nullable = false)
-    private Long toAccountId;
+    @Column(name = "to_account_number", nullable = false)
+    private String toAccountNumber;
 
     @Column(name = "amount_paise", nullable = false)
     private Long amountPaise;

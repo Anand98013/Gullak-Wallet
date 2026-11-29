@@ -21,8 +21,8 @@ public class TransferAuditService {
 
         audit.setTransferId(transferId);
         audit.setStatus("SUCCESS");
-        audit.setFromAccountId(request.getFromAccountId());
-        audit.setToAccountId(request.getToAccountId());
+        audit.setFromAccountNumber(request.getFromAccountNumber());
+        audit.setToAccountNumber(request.getToAccountNumber());
         audit.setAmountPaise(request.getAmountPaise());
         audit.setFailureReason(null);
         audit.setCreatedAt(OffsetDateTime.now());
@@ -37,8 +37,8 @@ public class TransferAuditService {
 
         audit.setTransferId(null);
         audit.setStatus("FAILED");
-        audit.setFromAccountId(request.getFromAccountId());
-        audit.setToAccountId(request.getToAccountId());
+        audit.setFromAccountNumber(request.getFromAccountNumber());
+        audit.setToAccountNumber(request.getToAccountNumber());
         audit.setAmountPaise(request.getAmountPaise());
         audit.setFailureReason(reason);
         audit.setCreatedAt(OffsetDateTime.now());

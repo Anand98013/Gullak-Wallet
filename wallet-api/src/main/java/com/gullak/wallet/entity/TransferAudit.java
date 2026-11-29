@@ -20,11 +20,11 @@ public class TransferAudit {
     @Column(nullable = false)
     private String status;
 
-    @Column(name = "from_account_id", nullable = false)
-    private Long fromAccountId;
+    @Column(name = "from_account_number", nullable = false)
+    private String fromAccountNumber;
 
-    @Column(name = "to_account_id", nullable = false)
-    private Long toAccountId;
+    @Column(name = "to_account_number", nullable = false)
+    private String toAccountNumber;
 
     @Column(name = "amount_paise", nullable = false)
     private Long amountPaise;

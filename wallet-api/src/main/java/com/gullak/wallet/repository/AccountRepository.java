@@ -8,9 +8,17 @@ import jakarta.persistence.LockModeType;
 @ApplicationScoped
 public class AccountRepository implements PanacheRepository<Account> {
 
-    public Account findByIdForUpdate(Long id) {
-        return find("id", id)
+    public Account findByAccountNumberForUpdate(String accountNumber) {
+        return find("accountNumber", accountNumber)
                 .withLock(LockModeType.PESSIMISTIC_WRITE)
                 .firstResult();
+    }
+
+    public boolean accountNumberExists(String accountNumber){
+        return count("accountNumber", accountNumber) > 0;
+    }
+
+    public boolean ownerUsernameExists(String username){
+        return count("ownerUsername", username) > 0;
     }
 }
