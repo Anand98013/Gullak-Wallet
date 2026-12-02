@@ -10,10 +10,13 @@ import jakarta.ws.rs.NotFoundException;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.WebApplicationException;
+import org.jboss.logging.Logger;
 
 import java.security.SecureRandom;
 @ApplicationScoped
 public class AccountService {
+
+    private static final Logger LOG = Logger.getLogger(AccountService.class);
 
     @Inject
     AccountRepository accountRepository;
@@ -35,6 +38,8 @@ public class AccountService {
     @Transactional
     public AccountResponse createAccount(CreateAccountRequest request, String username) {
 
+        LOG.info("Account creation request received");
+
         if(accountRepository.ownerUsernameExists(username)){
             throw new WebApplicationException("An account already exists for this user", 409);
         }
@@ -48,11 +53,15 @@ public class AccountService {
 
         accountRepository.persist(account);
 
+        LOG.info("Account created successfully");
+
         return mapToResponse(account);
     }
 
 
     public AccountResponse getAccountById(Long accountId, String requesterUsername, boolean isAdmin) {
+
+        LOG.info("Account details request received");
 
         Account account = accountRepository.findById(accountId);
 

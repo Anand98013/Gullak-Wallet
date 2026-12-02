@@ -1,0 +1,4 @@
+dn: cn=customer,ou=Groups,dc=gullak,dc=bank
+objectClass: groupOfNames
+cn: customer
+member: uid=gullak-admin,ou=People,dc=gullak,dc=bank

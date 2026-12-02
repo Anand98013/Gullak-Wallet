@@ -217,3 +217,30 @@ While testing the protected endpoint through Postman, the `/secure/test` endpoin
 - [x] Week 1 core implementation and testing completed.
 
 **Next:** Week 2 — Kafka integration and notification service.
+
+### Week 2 - Notification-Service
+
+## 02 December 2026
+
+### Today's Work
+
+**Wallet API:**
+1. Created `TransferEventProducer` to publish transfer events to Kafka.
+2. Integrated the producer with `TransferService`.
+3. Configured Kafka producer for the `transfers` topic.
+4. Added logic to publish events only after successful database commit.
+
+**Notification Service:**
+1. Developed the `notification-service` module.
+2. Created the Notification entity and repository.
+3. Implemented Kafka consumer to receive transfer events.
+4. Added logic to save sender and receiver notifications in PostgreSQL.
+5. Implemented the GET `/notifications` API to fetch user-specific notifications.
+6. Configured Kafka consumer and JWT verification.
+7. Successfully built and started the notification-service.
+
+### Next Work
+1. Test transfer event publishing from wallet-api.
+2. Verify event consumption by notification-service.
+3. Verify sender and receiver notifications in PostgreSQL.
+4. Test notification delivery when notification-service is unavailable.

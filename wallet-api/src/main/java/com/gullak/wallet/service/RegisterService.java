@@ -3,6 +3,7 @@ package com.gullak.wallet.service;
 import com.gullak.wallet.dto.RegisterRequest;
 import com.gullak.wallet.dto.RegisterResponse;
 import com.gullak.wallet.security.PasswordEncoder;
+import io.quarkus.logging.Log;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -47,6 +48,8 @@ public class RegisterService {
     String groupsOu;
 
     public RegisterResponse register(RegisterRequest request) {
+
+        LOG.info("Registration request received");
 
         DirContext ctx = null;
         NamingEnumeration<SearchResult> results = null;

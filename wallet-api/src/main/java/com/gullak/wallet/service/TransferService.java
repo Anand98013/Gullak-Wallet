@@ -8,11 +8,15 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.WebApplicationException;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
+import org.jboss.logging.Logger;
 
 @ApplicationScoped
 public class TransferService {
+
+    private static final Logger LOG = Logger.getLogger(TransferService.class);
 
     @Inject
     AccountRepository accountRepository;
@@ -23,8 +27,14 @@ public class TransferService {
     @Inject
     TransferRepository transferRepository;
 
+    @Inject
+    TransferEventProducer transferEventProducer;
+
     @Transactional
     public TransferResponse transfer(TransferRequest request, AuthenticatedUser user){
+
+        LOG.info("Transfer request received");
+
         String fromAccountNumber = request.getFromAccountNumber();
         String toAccountNumber = request.getToAccountNumber();
 
@@ -55,17 +65,20 @@ public class TransferService {
         if(user.getRole().equals("customer") && !sender.getOwnerUsername().equals(user.getUsername())){
             throw new WebApplicationException("You are not authorize to transfer from this account", 403);
         }
+        LOG.info("Transfer request validation completed");
 
         if(sender.getBalancePaise() < request.getAmountPaise()){
             throw new WebApplicationException("Insufficient balance", 400);
         }
+        LOG.info("Balance check passed");
+
         long senderNewBalance = sender.getBalancePaise() - request.getAmountPaise();
         long receiverNewBalance = receiver.getBalancePaise() + request.getAmountPaise();
 
         sender.setBalancePaise(senderNewBalance);
         receiver.setBalancePaise(receiverNewBalance);
 
-
+        LOG.info("Debit and credit operations completed");
 
         Transfer transfer = new Transfer();
 
@@ -82,6 +95,22 @@ public class TransferService {
                 transfer.getId(),
                 request
         );
+
+        LOG.info("Transfer completed successfully");
+
+        TransferEvent event = new TransferEvent();
+
+        event.setTransferId(transfer.getId());
+        event.setSenderUsername(sender.getOwnerUsername());
+        event.setReceiverUsername(receiver.getOwnerUsername());
+        event.setSenderName(sender.getName());
+        event.setReceiverName(receiver.getName());
+        event.setAmount(
+                BigDecimal.valueOf(transfer.getAmountPaise(), 2)
+        );
+
+        transferEventProducer.publishAfterCommit(event);
+
 
         TransferResponse response = new TransferResponse();
 

@@ -3,6 +3,7 @@ package com.gullak.wallet.service;
 import com.gullak.wallet.dto.AuthenticatedUser;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.jboss.logging.Logger;
 
 import javax.naming.Context;
 import javax.naming.NamingEnumeration;
@@ -11,6 +12,8 @@ import java.util.Hashtable;
 
 @ApplicationScoped
 public class LoginService {
+
+    private static final Logger LOG = Logger.getLogger(LoginService.class);
 
     @ConfigProperty(name = "ldap.url")
     String ldapUrl;
@@ -31,6 +34,8 @@ public class LoginService {
     String adminPassword;
 
     public AuthenticatedUser authenticate(String username, String password) {
+
+        LOG.info("Login request received");
 
         String userDn = "uid=" + username + "," + peopleOu + "," + baseDn;
 
