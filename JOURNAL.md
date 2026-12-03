@@ -244,3 +244,26 @@ While testing the protected endpoint through Postman, the `/secure/test` endpoin
 2. Verify event consumption by notification-service.
 3. Verify sender and receiver notifications in PostgreSQL.
 4. Test notification delivery when notification-service is unavailable.
+
+
+### 03 December 2026 – Gullak Wallet Development
+### Today's Work
+
+**1. Notification Service**
+- Worked on the notification event processing and database persistence issue.
+- Fixed the issue where notification events were not being stored in the database.
+- Updated the notification database table structure to support notification records correctly.
+- Verified notification event processing and database storage.
+
+**2. Rush Test Preparation**
+- Created and updated `rush.sh` to execute 50 concurrent money transfer requests of ₹100 each.
+- Updated the request payload to use sender and receiver account numbers instead of account IDs.
+- Verified script syntax using `bash -n rush.sh`.
+- Executed a single transfer API request before starting the concurrent test.
+- Received HTTP 403 Forbidden and started investigating authorization and account ownership validation.
+- Decoded the JWT and verified the username, customer role, issuer, and expiry.
+
+**Next Steps**
+- Investigate and resolve the HTTP 403 error.
+- Run the 50-request concurrent transfer test.
+- Verify final account balance and transaction results.

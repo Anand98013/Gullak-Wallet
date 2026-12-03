@@ -1,7 +1,7 @@
 package com.gullak.wallet.dto;
 
-import lombok.*;
-
+import lombok.Getter;
+import lombok.Setter;
 import java.math.BigDecimal;
 
 @Getter
@@ -9,9 +9,12 @@ import java.math.BigDecimal;
 public class TransferEvent {
 
     private Long transferId;
+
     private String senderUsername;
     private String receiverUsername;
+
     private String senderName;
     private String receiverName;
+
     private BigDecimal amount;
 }

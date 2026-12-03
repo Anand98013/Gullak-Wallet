@@ -1,8 +1,8 @@
 #!/bin/bash
 
 BASE_URL="http://localhost:8085"
-FROM_ACCOUNT=2
-TO_ACCOUNT=1
+FROM_ACCOUNT_NUMBER="2237518742645907"
+TO_ACCOUNT_NUMBER="1333890576795539"
 AMOUNT=10000
 TOTAL_REQUESTS=50
 
@@ -17,10 +17,10 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 echo "Starting Rush Test..."
 echo "Requests: $TOTAL_REQUESTS"
 echo "Each transfer: Rs. 100"
-echo "Sender account: $FROM_ACCOUNT"
+echo "Sender account: $FROM_ACCOUNT_NUMBER"
 echo
 
-for i in $(seq 1 $TOTAL_REQUESTS); do
+for i in $(seq 1 "$TOTAL_REQUESTS"); do
     (
         HTTP_CODE=$(curl -s -o "$TMP_DIR/body_$i" \
             -w "%{http_code}" \
@@ -29,7 +29,7 @@ for i in $(seq 1 $TOTAL_REQUESTS); do
             -X POST "$BASE_URL/transfers" \
             -H "Authorization: Bearer $TOKEN" \
             -H "Content-Type: application/json" \
-            -d "{\"fromAccountId\":$FROM_ACCOUNT,\"toAccountId\":$TO_ACCOUNT,\"amountPaise\":$AMOUNT}")
+            -d "{\"fromAccountNumber\":\"$FROM_ACCOUNT_NUMBER\",\"toAccountNumber\":\"$TO_ACCOUNT_NUMBER\",\"amountPaise\":$AMOUNT}")
 
         echo "$HTTP_CODE" > "$TMP_DIR/code_$i"
     ) &
