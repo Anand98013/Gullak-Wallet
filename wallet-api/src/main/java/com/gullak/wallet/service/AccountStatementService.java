@@ -1,11 +1,12 @@
+
 package com.gullak.wallet.service;
 
 import com.gullak.wallet.dto.AccountStatementResponse;
-import com.gullak.wallet.entity.Account;
-import com.gullak.wallet.entity.TransferAudit;
-import com.gullak.wallet.repository.AccountRepository;
-import com.gullak.wallet.repository.TransferAuditRepository;
 import com.gullak.wallet.dto.AuthenticatedUser;
+import com.gullak.wallet.entity.Account;
+import com.gullak.wallet.entity.Transfer;
+import com.gullak.wallet.repository.AccountRepository;
+import com.gullak.wallet.repository.TransferRepository;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -21,7 +22,7 @@ public class AccountStatementService {
     AccountRepository accountRepository;
 
     @Inject
-    TransferAuditRepository transferAuditRepository;
+    TransferRepository transferRepository;
 
     @Transactional
     public List<AccountStatementResponse> getAccountStatement(
@@ -45,27 +46,23 @@ public class AccountStatementService {
                     403);
         }
 
-        List<TransferAudit> audits =
-                transferAuditRepository.findAccountStatement(accountNumber);
+        List<Transfer> transfers =
+                transferRepository.findAccountStatement(accountNumber);
 
-        return audits.stream().map(audit -> {
-                    AccountStatementResponse response =
-                            new AccountStatementResponse();
+        return transfers.stream().map(transfer -> {
+            AccountStatementResponse response =
+                    new AccountStatementResponse();
 
-                    response.setAuditId(audit.getId());
-                    response.setTransferId(audit.getTransferId());
-                    response.setFromAccountNumber(
-                            audit.getFromAccountNumber());
-                    response.setToAccountNumber(
-                            audit.getToAccountNumber());
-                    response.setAmountPaise(audit.getAmountPaise());
-                    response.setStatus(audit.getStatus());
-                    response.setFailureReason(
-                            audit.getFailureReason());
-                    response.setCreatedAt(audit.getCreatedAt());
+            response.setTransferId(transfer.getId());
+            response.setFromAccountNumber(
+                    transfer.getFromAccountNumber());
+            response.setToAccountNumber(
+                    transfer.getToAccountNumber());
+            response.setAmountPaise(transfer.getAmountPaise());
+            response.setStatus(transfer.getStatus());
+            response.setCreatedAt(transfer.getCreatedAt());
 
-                    return response;
-                })
-                .toList();
+            return response;
+        }).toList();
     }
 }

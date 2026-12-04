@@ -1,3 +1,4 @@
+
 package com.gullak.wallet.dto;
 
 import lombok.Getter;
@@ -9,7 +10,6 @@ import java.time.OffsetDateTime;
 @Setter
 public class AccountStatementResponse {
 
-    private Long auditId;
     private Long transferId;
 
     private String fromAccountNumber;
@@ -17,7 +17,6 @@ public class AccountStatementResponse {
 
     private Long amountPaise;
     private String status;
-    private String failureReason;
 
     private OffsetDateTime createdAt;
 }

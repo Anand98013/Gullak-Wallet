@@ -3,14 +3,18 @@ package com.gullak.wallet.repository;
 import com.gullak.wallet.entity.Transfer;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
+import java.util.List;
 
-import java.util.UUID;
 
 @ApplicationScoped
 public class TransferRepository implements PanacheRepository<Transfer> {
 
-    public Transfer findByRequestId(UUID requestId){
-        return find("requestId", requestId).firstResult();
+
+    public List<Transfer> findAccountStatement(String accountNumber) {
+        return find(
+                "fromAccountNumber = ?1 OR toAccountNumber = ?1 ORDER BY createdAt DESC",
+                accountNumber
+        ).list();
     }
 }
 

@@ -267,3 +267,20 @@ While testing the protected endpoint through Postman, the `/secure/test` endpoin
 - Investigate and resolve the HTTP 403 error.
 - Run the 50-request concurrent transfer test.
 - Verify final account balance and transaction results.
+
+
+##Today's Work
+
+###04 December 2026
+
+### Work Completed
+
+1. Updated Account Statement implementation, including response DTO, service logic, and transfer repository.
+
+2. Updated Notification Service Maven configuration and removed the old `data.sql` file.
+
+3. Worked on the `rush.sh` script for concurrent transfer testing.
+
+4. Monitored Kafka consumer logs and verified transfer event processing through the `transfers` topic.
+
+5. Practiced PostgreSQL queries to verify transfer and notification records.
