@@ -87,6 +87,11 @@
             <version>3.40.1.2</version>
         </dependency>
 
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-micrometer-registry-prometheus</artifactId>
+        </dependency>
+
 
     </dependencies>
 

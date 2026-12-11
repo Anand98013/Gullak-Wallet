@@ -38,12 +38,21 @@ public class AccountService {
     @Transactional
     public AccountResponse createAccount(CreateAccountRequest request, String username) {
 
-        LOG.info("Account creation request received");
+        LOG.infof("[ACCOUNT CREATE INITIATED] User: %s | Name: %s | Starting Balance: %s paise",
+                username, request.getName(), request.getStartingBalance());
 
-        if(accountRepository.ownerUsernameExists(username)){
+        if (accountRepository.ownerUsernameExists(username)) {
+
+            LOG.warnf("[ACCOUNT CREATE REJECTED] User: %s | Reason: Account already exists",
+                    username);
+
             throw new WebApplicationException("An account already exists for this user", 409);
         }
+
         String accountNumber = generateUniqueAccountNumber();
+
+        LOG.debugf("[ACCOUNT NUMBER GENERATED] User: %s | Account: %s",
+                username, accountNumber);
 
         Account account = new Account();
         account.setAccountNumber(accountNumber);
@@ -53,7 +62,8 @@ public class AccountService {
 
         accountRepository.persist(account);
 
-        LOG.info("Account created successfully");
+        LOG.infof("[ACCOUNT CREATED] User: %s | Account Number: %s | Balance: %s paise",
+                username, accountNumber, account.getBalancePaise());
 
         return mapToResponse(account);
     }
@@ -61,17 +71,28 @@ public class AccountService {
 
     public AccountResponse getAccountById(Long accountId, String requesterUsername, boolean isAdmin) {
 
-        LOG.info("Account details request received");
+        LOG.infof("[ACCOUNT FETCH INITIATED] User: %s | Account ID: %s | Admin: %s",
+                requesterUsername, accountId, isAdmin);
 
         Account account = accountRepository.findById(accountId);
 
         if (account == null) {
-            throw new NotFoundException("Account not found");
 
+            LOG.warnf("[ACCOUNT FETCH FAILED] User: %s | Account ID: %s | Reason: Account not found",
+                    requesterUsername, accountId);
+
+            throw new NotFoundException("Account not found");
         }
         if (!isAdmin && !account.getOwnerUsername().equals(requesterUsername)) {
+
+            LOG.warnf("[ACCOUNT ACCESS DENIED] Requester: %s | Account ID: %s | Owner: %s",
+                    requesterUsername, accountId, account.getOwnerUsername());
+
             throw new ForbiddenException("You are not allowed to access this account");
         }
+
+        LOG.infof("[ACCOUNT FETCH SUCCESS] Requester: %s | Account ID: %s | Owner: %s",
+                requesterUsername, accountId, account.getOwnerUsername());
 
         return mapToResponse(account);
     }
@@ -84,6 +105,8 @@ public class AccountService {
                 return accountNumber;
             }
         }
+
+        LOG.error("Failed to generate a unique account number after 5 attempts");
 
         throw new WebApplicationException("Unable to generate a unique account number. Please try again.", 500);
     }

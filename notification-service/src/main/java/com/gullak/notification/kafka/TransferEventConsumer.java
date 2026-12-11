@@ -11,6 +11,7 @@ import jakarta.transaction.Transactional;
 
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.microprofile.reactive.messaging.Incoming;
+import io.micrometer.core.instrument.MeterRegistry;
 
 @Slf4j
 @ApplicationScoped
@@ -18,6 +19,9 @@ public class TransferEventConsumer {
 
     @Inject
     NotificationRepository notificationRepository;
+
+    @Inject
+    MeterRegistry meterRegistry;
 
     @Incoming("transfers-in")
     @Transactional
@@ -55,16 +59,30 @@ public class TransferEventConsumer {
         );
 
         if (count == 0) {
-            Notification notification = new Notification();
+            try {
+                Notification notification = new Notification();
 
-            notification.setTransferId(transferId);
-            notification.setRecipientUsername(recipientUsername);
-            notification.setMessage(message);
+                notification.setTransferId(transferId);
+                notification.setRecipientUsername(recipientUsername);
+                notification.setMessage(message);
 
-            notificationRepository.persist(notification);
+                notificationRepository.persist(notification);
 
-            log.info("Notification created for transfer ID: "
-                    + transferId + ", recipient: " + recipientUsername);
+                meterRegistry.counter(
+                        "gullak_notifications_created"
+                ).increment();
+
+                log.info("Notification created for transfer ID: "
+                        + transferId + ", recipient: " + recipientUsername);
+            }
+            catch (RuntimeException e) {
+
+                meterRegistry.counter(
+                        "gullak_notifications_failed"
+                ).increment();
+
+                throw e;
+            }
         }
         else {
             log.info("Duplicate notification skipped for transfer ID: "
